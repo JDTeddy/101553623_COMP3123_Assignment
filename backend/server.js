@@ -1,10 +1,12 @@
 const express = require("express");
 const helmet = require("helmet");
+const cors = require("cors");
 const mongoose = require("mongoose");
 const config = require("./src/config/env");
 const connectDB = require("./src/config/db");
 const { apiLimiter } = require("./src/middleware/rateLimiters");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
+const { uploadDir } = require("./src/middleware/upload");
 const userRoutes = require("./src/routes/user");
 const employeeRoutes = require("./src/routes/employee");
 const logger = require("./src/utils/logger");
@@ -12,8 +14,19 @@ const requestLogger = require("./src/middleware/requestLogger");
 
 const app = express();
 
-// Helmet adds security-related HTTP headers
-app.use(helmet());
+// Helmet adds security-related HTTP headers.
+// "cross-origin" lets the React app (a different port) display images served from /uploads
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
+// Only the exact frontend origin(s) from .env. Never "*"
+app.use(cors({
+  origin: config.corsOrigins,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Authorization", "Content-Type"],
+}));
+
+// Serve uploaded profile pictures
+app.use("/uploads", express.static(uploadDir, { index: false, dotfiles: "deny", maxAge: "1h" }));
 
 // Application-level middleware: print every request
 app.use(requestLogger);
@@ -31,7 +44,7 @@ app.get("/health", (req, res) => {
   const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
   res.status(200).json({
     status: "ok",
-    service: "comp3123-assignment1-api",
+    service: "comp3123-assignment2-api",
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
     database: dbStates[mongoose.connection.readyState] || "unknown",
