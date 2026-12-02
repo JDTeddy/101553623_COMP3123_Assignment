@@ -3,7 +3,7 @@ const authenticateToken = require("../middleware/auth");
 const employeeController = require("../controllers/employee");
 const validate = require("../middleware/validate");
 const {
-  createEmployeeRules, updateEmployeeRules, eidParamRule, eidQueryRule,
+  createEmployeeRules, updateEmployeeRules, eidParamRule, eidQueryRule, searchRules,
 } = require("../validators/employee");
 
 const routes = express.Router();
