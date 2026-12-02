@@ -51,3 +51,21 @@ exports.eidQueryRule = [
     .custom((v) => typeof v === "string").withMessage("eid must be a single value").bail()
     .isMongoId().withMessage("eid must be a valid MongoDB ObjectId"),
 ];
+
+const searchText = (field) =>
+  query(field)
+    .optional()
+    .custom((v) => typeof v === "string").withMessage(`${field} must be a single text value`).bail()
+    .trim()
+    .isLength({ min: 1, max: 100 }).withMessage(`${field} must be 1-100 characters`);
+
+exports.searchRules = [
+  searchText("department"),
+  searchText("position"),
+  query().custom((value, { req }) => {
+    if (!req.query.department && !req.query.position) {
+      throw new Error("Provide department, position, or both.");
+    }
+    return true;
+  }),
+];

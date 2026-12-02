@@ -12,6 +12,11 @@ if (process.env.JWT_SECRET.length < 32) {
   process.exit(1);
 }
 
+if ((process.env.CORS_ORIGIN || "").includes("*")) {
+  console.error("CORS_ORIGIN must be the exact frontend origin, not a wildcard.");
+  process.exit(1);
+}
+
 // Turn a text setting into a number (fall back to a default if it is missing or not a number)
 const toNumber = (value, fallback) => {
   const number = parseInt(value, 10);
@@ -27,4 +32,9 @@ module.exports = {
   authRateLimitMax: toNumber(process.env.AUTH_RATE_LIMIT_MAX, 10),
   apiRateLimitMax: toNumber(process.env.API_RATE_LIMIT_MAX, 100),
   logDir: process.env.LOG_DIR || "logs",
+
+  uploadDir: process.env.UPLOAD_DIR || "uploads",
+  maxUploadBytes: toNumber(process.env.MAX_UPLOAD_BYTES, 2 * 1024 * 1024), // 2 MB
+  corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:5173")
+  .split(",").map((o) => o.trim()).filter(Boolean),
 };

@@ -11,6 +11,6 @@ module.exports = (req, res, next) => {
     logger.warn("validation.failed", { method: req.method, path: req.originalUrl, fields: errors.map((e) => e.field) });
     return next(httpError(400, "Validation failed", errors));
   }
-  req.validated = matchedData(req, { locations: ["body"] });
+  req.validated = matchedData(req, { locations: ["body", "query"] });
   next();
 };

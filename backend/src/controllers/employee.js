@@ -2,6 +2,9 @@ const Employee = require("../models/employee");
 const httpError = require("../utils/httpError");
 const logger = require("../utils/logger");
 
+// Escape regex special characters so ".*" is searched as plain text (stops regex injection / ReDoS)
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /*
  OWNERSHIP ENFORCEMENT
  The database query filters by BOTH the employee id AND the logged-in user's id,
@@ -21,6 +24,20 @@ async function findOwnedEmployee(eid, req) {
   }
   throw httpError(404, "Employee not found.");
 }
+
+// GET /api/v1/emp/employees/search?department=...&position=... -> 200
+exports.searchEmployees = async (req, res, next) => {
+  try {
+    const filter = { user: req.user._id }; // ONLY the logged-in user's employees
+    const { department, position } = req.validated;
+    if (department) filter.department = { $regex: escapeRegex(department), $options: "i" };
+    if (position) filter.position = { $regex: escapeRegex(position), $options: "i" };
+    const employees = await Employee.find(filter).sort({ created_at: -1 });
+    res.status(200).json(employees); // [] when nothing matches
+  } catch (err) {
+    next(err);
+  }
+};
 
 // GET /api/v1/emp/employees -> 200 (only the logged-in user's employees)
 exports.getAllEmployees = async (req, res, next) => {

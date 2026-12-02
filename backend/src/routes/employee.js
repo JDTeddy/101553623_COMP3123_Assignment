@@ -11,6 +11,10 @@ const routes = express.Router();
 // every employee route below now requires a valid JWT
 routes.use(authenticateToken);
 routes.get("/employees", employeeController.getAllEmployees);
+
+// "search" MUST be declared before "/employees/:eid", otherwise "search" would be treated as an eid
+routes.get("/employees/search", searchRules, validate, employeeController.searchEmployees);
+
 routes.post("/employees", createEmployeeRules, validate, employeeController.createEmployee);
 routes.get("/employees/:eid", eidParamRule, validate, employeeController.getEmployeeById);
 routes.put("/employees/:eid", eidParamRule, updateEmployeeRules, validate, employeeController.updateEmployee);

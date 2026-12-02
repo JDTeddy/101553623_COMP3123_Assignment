@@ -4,3 +4,5 @@ node_modules/
 !.env.example
 logs/app.log
 logs/error.log
+uploads/*
+!uploads/.gitkeep
