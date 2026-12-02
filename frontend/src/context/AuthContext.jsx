@@ -1,8 +1,13 @@
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { TOKEN_KEY } from "../api/client";
+import { useToast } from "./ToastContext.jsx";
+
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  // Read the token on start-up so the session survives a page refresh
+  // Read the token from localStorage on start-up, so the session survives a page refresh
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const navigate = useNavigate();
   const toast = useToast();
@@ -15,10 +20,10 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
-    navigate("/login", { replace: true }); // Back button cannot return to a protected page
+    navigate("/login", { replace: true }); // replace: the Back button cannot return to a protected page
   }, [navigate]);
 
-  // The Axios interceptor fires this when the backend answers 401
+  // The Axios interceptor fires "auth:expired" when the backend answers 401 (invalid / expired token)
   useEffect(() => {
     const onExpired = () => {
       setToken(null);
