@@ -1,5 +1,6 @@
 const httpError = require("../utils/httpError");
 const logger = require("../utils/logger");
+const { removeFile } = require("./upload");
 
 // Runs when no route matched: create a 404 error and pass it on to the error handler.
 exports.notFound = (req, res, next) => {
@@ -9,6 +10,7 @@ exports.notFound = (req, res, next) => {
 // Error handling middleware
 // Express knows it is an error handler because it has FOUR parameters.
 exports.errorHandler = (err, req, res, next) => {
+  if (req.file) removeFile(req.file.filename); // a failed request must not leave an orphan file
   let status = err.status || 500;
   let message = err.message;
   let errors;

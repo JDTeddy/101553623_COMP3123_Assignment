@@ -5,6 +5,8 @@ const logger = require("../utils/logger");
 // Escape regex special characters so ".*" is searched as plain text (stops regex injection / ReDoS)
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const { removeFile } = require("../middleware/upload");
+
 /*
  OWNERSHIP ENFORCEMENT
  The database query filters by BOTH the employee id AND the logged-in user's id,
@@ -55,6 +57,7 @@ exports.createEmployee = async (req, res, next) => {
     const employee = new Employee(req.validated);
     // The owner comes from the verified token (req.user), NEVER from the request body
     employee.user = req.user._id;
+    if (req.file) employee.profile_picture = `/uploads/${req.file.filename}`;
     const savedEmployee = await employee.save();
     logger.info("employee.created", { userId: String(req.user._id), employeeId: String(savedEmployee._id) });
     res.status(201).json(savedEmployee);
@@ -76,12 +79,15 @@ exports.getEmployeeById = async (req, res, next) => {
 // PUT /api/v1/emp/employees/:eid -> 200
 exports.updateEmployee = async (req, res, next) => {
   try {
-    if (Object.keys(req.validated).length === 0) {
+    if (Object.keys(req.validated).length === 0 && !req.file) {
       throw httpError(400, "Provide at least one employee field to update.");
     }
     const employee = await findOwnedEmployee(req.params.eid, req);
+    const oldPicture = employee.profile_picture;
     employee.set(req.validated); // only whitelisted fields, so "user" can never be reassigned
+    if (req.file) employee.profile_picture = `/uploads/${req.file.filename}`;
     const savedEmployee = await employee.save();
+    if (req.file && oldPicture) removeFile(oldPicture);
     logger.info("employee.updated", { userId: String(req.user._id), employeeId: String(savedEmployee._id) });
     res.status(200).json(savedEmployee);
   } catch (err) {
@@ -94,6 +100,7 @@ exports.deleteEmployee = async (req, res, next) => {
   try {
     const employee = await findOwnedEmployee(req.query.eid, req);
     await employee.deleteOne();
+    removeFile(employee.profile_picture);
     logger.info("employee.deleted", { userId: String(req.user._id), employeeId: String(employee._id) });
     res.status(204).send();
   } catch (err) {
