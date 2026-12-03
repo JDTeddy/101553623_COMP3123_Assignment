@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Avatar from "../components/Avatar.jsx";
-import { getEmployees } from "../api/employees";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import { getEmployees, deleteEmployee } from "../api/employees";
+import { useToast } from "../context/ToastContext.jsx";
 import { getErrorMessage } from "../utils/errors";
 import { formatSalary } from "../utils/format";
 
@@ -9,6 +11,9 @@ export default function EmployeeList() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -23,6 +28,21 @@ export default function EmployeeList() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteEmployee(toDelete._id);
+      toast.success(`${toDelete.first_name} ${toDelete.last_name} was deleted.`);
+      setToDelete(null);
+      load(); // refresh the list
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <section>
@@ -60,12 +80,23 @@ export default function EmployeeList() {
                   <td className="row-actions">
                     <Link className="btn btn-small btn-outline" to={`/employees/${emp._id}`}>View</Link>
                     <Link className="btn btn-small btn-outline" to={`/employees/${emp._id}/edit`}>Edit</Link>
+                    <button type="button" className="btn btn-small btn-danger" onClick={() => setToDelete(emp)}>Delete</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {toDelete && (
+        <ConfirmDialog
+          title="Delete employee?"
+          message={`${toDelete.first_name} ${toDelete.last_name} will be permanently deleted. This cannot be undone.`}
+          busy={deleting}
+          onConfirm={confirmDelete}
+          onCancel={() => setToDelete(null)}
+        />
       )}
     </section>
   );
