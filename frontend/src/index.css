@@ -92,3 +92,6 @@ dd { margin: 0; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 20; }
 .modal { background: #fff; border-radius: 12px; padding: 1.5rem; max-width: 420px; width: 100%; }
 @media (max-width: 640px) { .dl-row { flex-direction: column; gap: 0; } dt { width: auto; } }
+
+.search { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 1rem; }
+.search .field { margin: 0; flex: 1 1 180px; }
