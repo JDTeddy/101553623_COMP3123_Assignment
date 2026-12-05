@@ -4,7 +4,7 @@ import Avatar from "../components/Avatar.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { getEmployee, deleteEmployee } from "../api/employees";
 import { useToast } from "../context/ToastContext.jsx";
-import { getErrorMessage } from "../utils/errors";
+import { getErrorMessage, getEmployeeLoadMessage } from "../utils/errors";
 import { formatDate, formatSalary } from "../utils/format";
 
 export default function EmployeeDetails() {
@@ -18,7 +18,7 @@ export default function EmployeeDetails() {
 
   // Opening /employees/<someone else's id> shows the backend's 403 / 404 message, never the data
   useEffect(() => {
-    getEmployee(id).then(setEmployee).catch((err) => setError(getErrorMessage(err)));
+    getEmployee(id).then(setEmployee).catch((err) => setError(getEmployeeLoadMessage(err)));
   }, [id]);
 
   const remove = async () => {

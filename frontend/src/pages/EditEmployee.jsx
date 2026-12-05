@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import EmployeeForm from "../components/EmployeeForm.jsx";
 import { getEmployee, updateEmployee } from "../api/employees";
 import { useToast } from "../context/ToastContext.jsx";
-import { getErrorMessage } from "../utils/errors";
+import { getErrorMessage, getEmployeeLoadMessage } from "../utils/errors";
 import { toDateInput } from "../utils/format";
 
 export default function EditEmployee() {
@@ -16,7 +16,7 @@ export default function EditEmployee() {
   const toast = useToast();
 
   useEffect(() => {
-    getEmployee(id).then(setEmployee).catch((err) => setLoadError(getErrorMessage(err)));
+    getEmployee(id).then(setEmployee).catch((err) => setLoadError(getEmployeeLoadMessage(err)));
   }, [id]);
 
   const handleSubmit = async (formData) => {
