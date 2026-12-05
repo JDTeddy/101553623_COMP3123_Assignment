@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
-    navigate("/login", { replace: true }); // replace: the Back button cannot return to a protected page
+    navigate("/login", { replace: true });
   }, [navigate]);
 
   // The Axios interceptor fires "auth:expired" when the backend answers 401 (invalid / expired token)

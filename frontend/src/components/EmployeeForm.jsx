@@ -6,15 +6,13 @@ import { validateEmployee, validateImage } from "../utils/validation";
 
 const EMPTY = { first_name: "", last_name: "", email: "", position: "", department: "", salary: "", date_of_joining: "" };
 
-// Used by both Add and Edit. "initial" pre-fills the form, "onSubmit" receives a FormData object.
 export default function EmployeeForm({ initial, existingPicture, submitLabel, submitting, serverError, onSubmit }) {
-  const [values, setValues] = useState({ ...EMPTY, ...initial }); // controlled components
+  const [values, setValues] = useState({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState({});
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [fileError, setFileError] = useState("");
 
-  // Free the temporary preview URL when it changes or the form closes
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
   const change = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
@@ -26,7 +24,7 @@ export default function EmployeeForm({ initial, existingPicture, submitLabel, su
     const problem = validateImage(chosen);
     if (problem) { setFileError(problem); e.target.value = ""; return; }
     setFile(chosen);
-    setPreview(URL.createObjectURL(chosen)); // preview before submitting
+    setPreview(URL.createObjectURL(chosen)); 
   };
 
   const submit = (e) => {
@@ -36,7 +34,7 @@ export default function EmployeeForm({ initial, existingPicture, submitLabel, su
     if (Object.keys(found).length > 0) return;
     const data = new FormData();
     Object.entries(values).forEach(([k, v]) => data.append(k, typeof v === "string" ? v.trim() : v));
-    if (file) data.append("profile_picture", file); // the name must match multer's .single("profile_picture")
+    if (file) data.append("profile_picture", file);
     onSubmit(data);
   };
 

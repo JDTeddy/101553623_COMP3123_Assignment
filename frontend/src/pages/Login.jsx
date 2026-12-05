@@ -25,7 +25,7 @@ export default function Login() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    setSubmitting(true); // the submit button is disabled while the request runs
+    setSubmitting(true); 
     try {
       const id = form.identifier.trim();
       // the backend accepts username + password OR email + password

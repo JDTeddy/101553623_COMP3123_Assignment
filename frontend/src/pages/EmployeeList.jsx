@@ -18,7 +18,7 @@ export default function EmployeeList() {
   const toast = useToast();
   const latestRequest = useRef(0);
 
-  // Loads the full list, or calls the BACKEND search API when a search box has text
+  
   const load = useCallback(async () => {
     const requestNumber = ++latestRequest.current;
     setLoading(true);
@@ -29,7 +29,7 @@ export default function EmployeeList() {
       const data = d || p
         ? await searchEmployees({ ...(d && { department: d }), ...(p && { position: p }) })
         : await getEmployees();
-      if (requestNumber === latestRequest.current) setEmployees(data); // ignore out-of-date responses
+      if (requestNumber === latestRequest.current) setEmployees(data); 
     } catch (err) {
       if (requestNumber === latestRequest.current) setError(getErrorMessage(err));
     } finally {
@@ -37,13 +37,13 @@ export default function EmployeeList() {
     }
   }, [department, position]);
 
-  // Debounce: wait 400 ms after the user stops typing instead of sending a request on every key press
+
   const firstLoad = useRef(true);
   useEffect(() => {
-    const delay = firstLoad.current ? 0 : 400; // the first load is immediate, typing is debounced
+    const delay = firstLoad.current ? 0 : 400; 
     firstLoad.current = false;
     const timer = setTimeout(load, delay);
-    return () => clearTimeout(timer); // typing again cancels the pending request
+    return () => clearTimeout(timer); 
   }, [load]);
 
   const clearSearch = () => { setDepartment(""); setPosition(""); };

@@ -1,4 +1,3 @@
-// Turns any Axios error into a short, friendly message. Raw errors and stack traces are never shown.
 export function getErrorMessage(error) {
   if (!error.response) {
     if (error.code === "ECONNABORTED") return "The server took too long to respond. Please try again.";
@@ -28,10 +27,10 @@ export function getErrorMessage(error) {
   }
 }
 
-// For the Employee pages: 403 / 404 mean "not yours / not found"
+
 export const isNotAvailable = (error) => [403, 404].includes(error.response?.status);
 
-// For the Details and Edit pages: a malformed id (400) is just "not found" to the user
+
 export function getEmployeeLoadMessage(error) {
   if (error.response?.status === 400) return "That employee could not be found.";
   return getErrorMessage(error);
